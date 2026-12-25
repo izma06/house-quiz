@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Hogwarts house quiz</title>
-<meta name="claude:search" content="A short, playful multiple-choice personality quiz that picks your Hogwarts house. You type your name, answer fifteen everyday grown-up scenarios, drawn fresh from a larger bank each game, and an animated talking hat called Mumblebrim thinks it over and announces the result on a theatre stage. A list shows everyone sorted so far and which friends are in your house. Fan-made house sorting game.">
+<meta name="claude:search" content="A short, playful multiple-choice personality quiz that picks your Hogwarts house. You type your name, pick or type answers to fifteen everyday grown-up scenarios, drawn fresh from a larger bank each game, and an animated talking hat called Mumblebrim thinks it over and announces the result on a theatre stage. A list shows everyone sorted so far and which friends are in your house. Fan-made house sorting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
@@ -38,7 +38,7 @@ input{flex:1 1 200px;border:2px solid var(--pink);background:#fff;color:#2a0d1b;
 .opts button:hover{transform:translateY(-2px)}
 .opts button.on{background:var(--pink)}
 .opts button:disabled{cursor:default}.opts button:disabled:not(.on){opacity:.5}
-.opts button{font-weight:500;padding:12px 18px}.opts+*{margin-top:2px}[data-v=quiz] h2{font-size:clamp(28px,3.6vw,40px)}.steps{display:flex;gap:4px}.steps i{flex:1;height:7px;border-radius:4px;background:#ffe9d633}.steps i.on{background:var(--pink)}
+.opts button{font-weight:500;padding:12px 18px}.own label,.own p{flex:1 1 100%}.own label{font-weight:700}.own p:empty{display:none}.own :disabled{opacity:.6}[data-v=quiz] h2{font-size:clamp(28px,3.6vw,40px)}.steps{display:flex;gap:4px}.steps i{flex:1;height:7px;border-radius:4px;background:#ffe9d633}.steps i.on{background:var(--pink)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .house{font:700 clamp(54px,13vw,104px)/.95 "Grenze Gotisch",Georgia,serif;color:var(--house);overflow-wrap:normal}
 .names{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
@@ -232,22 +232,46 @@ function nameView(focus){
   if(state==='loading'){f.lastChild.disabled=true;await load();f.lastChild.disabled=false}
   if(taken(n)){hint();i.focus();return}
   s={v:'quiz',name:n,q:0,a:[],qs:draw(),o:Array.from({length:N},()=>shuffle([...'GHRS'])),house:''};say(`Pleased to meet you, ${n}. Fifteen questions, no wrong answers.`);quizView()};
- put(head('Which Hogwarts house are you?'),el('p',{textContent:'Tell the hat your name, then pick what you’d really do, not what sounds best.'}),f,el('p',{id:'hint'}));hint();
+ put(head('Which Hogwarts house are you?'),el('p',{textContent:'Tell the hat your name, then pick what you’d really do, or type your own answer.'}),f,el('p',{id:'hint'}));hint();
  if(focus)i.focus();
 }
 function hint(){const h=$('hint');if(!h)return;const p=people.find(p=>p.id===key(s.name.trim().replace(/\s+/g,' ')));
  h.textContent=!p?'Your name and house will be visible to anyone with the link.':taken(s.name)?`${p.name} is already on the list. Add an initial or use a nickname.`:`${p.name} is already in ${H[p.house].n}. Playing again replaces that result.`}
+// Typed answers: the server turns the words into numbers, reader.json turns those into a share for each house.
+let reader;
+async function read(text){
+ reader??=fetch('reader.json').then(q=>{if(!q.ok)throw Error(q.status);return q.json()}).catch(e=>{reader=null;throw e});
+ const [m,q]=await Promise.all([reader,fetch('https://fqmkzikndpeqqubpowwe.supabase.co/functions/v1/read-answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text}),signal:AbortSignal.timeout(20000)})]);
+ if(!q.ok)throw Error(q.status);
+ const v=await q.json(),z=m.w.map((w,i)=>w.reduce((n,x,j)=>n+x*v[j],m.b[i])),top=Math.max(...z),e=z.map(x=>Math.exp(x-top)),sum=e.reduce((a,b)=>a+b);
+ return Object.fromEntries([...m.keys].map((k,i)=>[k,e[i]/sum]));
+}
 function quizView(){
  s.v='quiz';mood('');tint();const [t,a]=Q[s.qs[s.q]],r=++run;
- const bs=s.o[s.q].map(k=>{const b=el('button',{type:'button',textContent:a[k]});if(s.a[s.q]===k)b.className='on';
-  b.onclick=async()=>{bs.forEach(x=>{x.disabled=true;x.className=''});b.className='on';s.a[s.q]=k;back.disabled=true;
-   mood('think');say(mutter[s.q]);await wait(1100);if(r!==run)return;
-   if(s.q<N-1){s.q++;quizView();say(`Question ${s.q+1}. Go on…`);focusHead();scrollTo(0,0)}else thinkView()};return b});
+ const was=s.a[s.q];
+ const next=()=>{if(s.q<N-1){s.q++;quizView();say(`Question ${s.q+1}. Go on…`);focusHead();scrollTo(0,0)}else thinkView()};
+ const lock=on=>{[...bs,own,send,back].forEach(x=>x.disabled=on)};
+ const bs=s.o[s.q].map(k=>{const b=el('button',{type:'button',textContent:a[k]});if(was===k)b.className='on';
+  b.onclick=async()=>{lock(true);bs.forEach(x=>x.className='');b.className='on';s.a[s.q]=k;
+   mood('think');say(mutter[s.q]);await wait(1100);if(r!==run)return;next()};return b});
+ const own=el('input',{id:'own',maxLength:200,autocomplete:'off',placeholder:'What would you do?',value:was?.t||''}),send=el('button',{type:'submit',textContent:'Use my answer'}),note=el('p',{id:'note'});
+ note.setAttribute('role','status');
+ const form=el('form',{className:'own'},el('label',{htmlFor:'own',textContent:'Or type your own answer'}),own,send,note);
+ let nudged=false; // ask for more detail once, then take the answer as it is
+ form.onsubmit=async e=>{e.preventDefault();const x=own.value.trim().replace(/\s+/g,' ');note.textContent='';
+  if((x.match(/\p{L}/gu)||[]).length<2){note.textContent='Type a few words first.';own.focus();return}
+  lock(true);bs.forEach(b=>b.className='');mood('think');say('Let me read that…');
+  let p=null;try{[p]=await Promise.all([read(x),wait(1100)])}catch(e){}
+  if(r!==run)return;
+  if(p&&(nudged||Math.max(...Object.values(p))>=.36)){s.a[s.q]={t:x,p};say(mutter[s.q]);await wait(900);if(r===run)next();return}
+  nudged=!!p;mood('');lock(false);say(p?'Hmm, I need a bit more than that.':'I could not read that one.');
+  note.textContent=p?'Add a little detail about what you would do, or pick an answer above.':"Your answer didn't go through. Try again, or pick an answer above.";own.focus()};
  const st=el('div',{className:'steps'},...Array.from({length:N},(_,i)=>el('i',{className:i<=s.q?'on':''})));st.setAttribute('aria-hidden','true');
  const back=el('button',{type:'button',className:'quiet',textContent:'Back',onclick:()=>{if(s.q){s.q--;quizView();focusHead()}else nameView(true)}});
- put(st,el('p',{textContent:`Question ${s.q+1} of ${N}`}),head(t),el('div',{className:'opts'},...bs),el('div',{className:'row'},back));
+ put(st,el('p',{textContent:`Question ${s.q+1} of ${N}`}),head(t),el('div',{className:'opts'},...bs),form,el('div',{className:'row'},back));
 }
-function pick(){const n={G:0,H:0,R:0,S:0};s.a.forEach(k=>n[k]++);const m=Math.max(...Object.values(n));return [...s.a].reverse().find(k=>n[k]===m)}
+function pick(){const n={G:0,H:0,R:0,S:0};s.a.forEach(a=>{if(a.p)for(const k in n)n[k]+=a.p[k];else n[a]++});const m=Math.max(...Object.values(n)),top=a=>a.p?Object.keys(a.p).reduce((x,y)=>a.p[y]>a.p[x]?y:x):a;
+ return [...s.a].reverse().map(top).find(k=>n[k]===m)||Object.keys(n).find(k=>n[k]===m)}
 async function thinkView(){
  s.v='think';const r=++run;tint();mood('think deep');put(head('The hat is thinking…'),el('p',{textContent:`Hold still, ${s.name}.`}));focusHead();
  for(const l of deep){say(l);await wait(1150);if(r!==run)return}
