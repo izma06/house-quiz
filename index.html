@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Hogwarts house quiz</title>
-<meta name="claude:search" content="A short, playful multiple-choice personality quiz that picks your Hogwarts house. You type your name, answer fifteen everyday grown-up scenarios, and an animated talking hat called Mumblebrim thinks it over and announces the result on a theatre stage. A list shows everyone sorted so far and which friends are in your house. Fan-made house sorting game.">
+<meta name="claude:search" content="A short, playful multiple-choice personality quiz that picks your Hogwarts house. You type your name, answer fifteen everyday grown-up scenarios, drawn fresh from a larger bank each game, and an animated talking hat called Mumblebrim thinks it over and announces the result on a theatre stage. A list shows everyone sorted so far and which friends are in your house. Fan-made house sorting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
@@ -139,6 +139,7 @@ const H={
  H:{n:'Hufflepuff',c:'#f5b932',t:'Kind, loyal and the friend everyone needs.',i:'<path d="M22 3l16 9.5v19L22 41 6 31.5v-19z"/>'},
  R:{n:'Ravenclaw',c:'#6aa9f0',t:'Curious, clever and full of odd ideas.',i:'<path d="M22 2l5 15 15 5-15 5-5 15-5-15-15-5 15-5z"/>'},
  S:{n:'Slytherin',c:'#3fc08d',t:'Driven, sharp and always a step ahead.',i:'<path d="M29 4a19 19 0 1 0 11 27A16 16 0 0 1 29 4z"/>'}};
+// Add new questions at the end: saved games refer to them by position.
 const Q=[
  ['A colleague takes credit for your work in a big meeting. What do you do?',{G:'Speak up right there and correct it',H:'Talk to them privately and hear them out',R:'Send a follow-up that lays out who did what',S:'Say nothing now, and make sure the boss finds out'}],
  ["You're offered a better-paid job in a city where you know nobody.",{G:"Say yes, you'll work it out when you get there",H:'Talk it over with the people it would affect',R:'Compare rent, commute and career path first',S:'Use the offer to negotiate, then decide'}],
@@ -154,8 +155,39 @@ const Q=[
  ["You're up against a friend for the same promotion.",{G:'Tell them, and may the best person win',H:"Go for it, but the friendship comes first",R:'Prepare thoroughly and let the work speak',S:"Play to win, you'll celebrate together later"}],
  ['You made a mistake at work that nobody has noticed.',{G:'Own up straight away and take the hit',H:'Tell whoever it affects and help put it right',R:'Trace how it happened so it never repeats',S:'Fix it quietly, then mention it if it matters'}],
  ["You're at a wedding where you only know the family hosting it.",{G:'Join the liveliest table and introduce yourself',H:'Help serve the food and chat along the way',R:'Find one person for a really good conversation',S:"Work out who's worth meeting and get introduced"}],
- ['Looking back in twenty years, what would you most regret?',{G:'Playing it too safe',H:"Not being there for my people",R:'Never exploring what fascinated me',S:'Settling for less than I could have had'}]];
-const mutter=['Hmm, interesting…','I had a feeling you might.','Well, well, well…','That tells me a lot.','Honest. I respect that.','Aha. Noted.','Sensible? Or cunning? Hmm.','Now we are getting somewhere.','I have seen worse answers.','Oh, you would be fun on a trip.','Very telling, that one.','Curious. Very curious.','No judgement. Well, a little.','I can picture it perfectly.','That settles a few things…'];
+ ['Looking back in twenty years, what would you most regret?',{G:'Playing it too safe',H:"Not being there for my people",R:'Never exploring what fascinated me',S:'Settling for less than I could have had'}],
+ ["Your car breaks down on the way to a family event.",{G:"Get out and start flagging down help",H:"Ring ahead so nobody worries",R:"Look up the warning light and try a fix",S:"Call in a favour from someone nearby"}],
+ ["You're asked to give a speech with ten minutes' notice.",{G:"Say yes and speak from the heart",H:"Thank the people who made the day happen",R:"Jot down three points and a good opening",S:"Work out what this crowd wants to hear"}],
+ ["A neighbour's building work wakes you every morning.",{G:"Knock on the door and tell them",H:"Bring something round and ask how long it'll last",R:"Look up the rules on working hours",S:"Get the other neighbours on side first"}],
+ ["It's suhoor and you've slept through three alarms.",{G:"Run to the kitchen and eat whatever's nearest",H:"Wake everyone else before you eat",R:"Check exactly how many minutes are left",S:"Eat what you prepped last night, just in case"}],
+ ["A friend asks to borrow a large amount of money.",{G:"Say yes or no on the spot, honestly",H:"Help however you can, even if it's less",R:"Ask what it's for and write the terms down",S:"Lend only what you could afford to lose"}],
+ ["You're lost in a new city and your phone has died.",{G:"Pick a direction and enjoy it",H:"Ask a friendly-looking shopkeeper",R:"Find a map and retrace your route",S:"Walk into a smart hotel and ask the front desk"}],
+ ["The family group chat has turned into an argument.",{G:"Say what everyone else is thinking",H:"Message people one by one to calm things down",R:"Correct the facts, with a source",S:"Mute it and let them tire themselves out"}],
+ ["Your masjid needs help with a fundraiser.",{G:"Volunteer to go on stage and ask for pledges",H:"Cook, serve and stay behind to clean up",R:"Sort out the budget and the sign-up forms",S:"Get local businesses to sponsor it"}],
+ ["You've been given terrible service at a restaurant.",{G:"Ask for the manager, politely but firmly",H:"Let it go, they may be having a bad day",R:"Leave a fair, detailed review later",S:"Mention it calmly and see what they offer"}],
+ ["A new person joins your team and looks lost.",{G:"Pull them straight into the action",H:"Take them to lunch and introduce them",R:"Send them notes on how everything works",S:"Tell them who really makes the decisions"}],
+ ["You have one free day in a city you've never visited.",{G:"Find the highest viewpoint and climb it",H:"Eat where the locals eat and chat to them",R:"Head for the museums and old streets",S:"Get into the place that's always booked up"}],
+ ["Your younger cousin wants to drop out of university.",{G:"Tell them to be brave and follow their gut",H:"Listen first, advice can wait",R:"Go through the options and what each one costs",S:"Ask what their plan is to come out ahead"}],
+ ["You're losing badly at a board game.",{G:"Try one wild move and hope",H:"Enjoy it, the company is the point",R:"Study what the winner is doing",S:"Make an alliance to bring the leader down"}],
+ ["Someone gives you harsh feedback at work.",{G:"Answer it there and then",H:"Ask how it affected them",R:"Check which parts are actually true",S:"Thank them, then prove them wrong"}],
+ ["You find a wallet full of cash on the street.",{G:"Chase after whoever might have dropped it",H:"Imagine how worried they are and find them",R:"Look for ID and work out how to reach them",S:"Hand it in and get a receipt with your name on"}],
+ ["Your flight is cancelled and the queue is huge.",{G:"Look for any other way to get there tonight",H:"Help the family struggling next to you",R:"Read up on what the airline owes you",S:"Ring the airline while everyone else queues"}],
+ ["You're moving house this weekend.",{G:"Lift the sofa yourself, how hard can it be?",H:"Feed everyone who turns up to help",R:"Label every box by room and contents",S:"Get three quotes and haggle the best one down"}],
+ ["A relative makes a rude comment about your life choices.",{G:"Tell them that wasn't okay",H:"Let it pass to keep the peace",R:"Ask what they meant by it",S:"Smile and change the subject to their choices"}],
+ ["You finally get a whole week off.",{G:"Book something that scares you slightly",H:"See everyone you've been missing",R:"Learn the thing you keep saving for later",S:"Sort your life out and come back ahead"}],
+ ["You overhear someone gossiping about your friend.",{G:"Interrupt and defend them",H:"Say something kind about your friend instead",R:"Wonder how the story started",S:"Remember who said it"}],
+ ["Your team is one player short for a match tonight.",{G:"Play twice as hard to cover the gap",H:"Ring round until somebody says yes",R:"Change the formation to suit",S:"Find out who the other side is missing"}],
+ ["You're choosing a car.",{G:"The one that's the most fun to drive",H:"The one that fits the whole family",R:"The one with the best reviews and mileage",S:"The one that makes an impression"}],
+ ["You disagree with a decision your manager has made.",{G:"Say so in the meeting",H:"Check how the rest of the team feels",R:"Bring evidence for a better option",S:"Win over the people they listen to"}],
+ ["Guests are still at your house at midnight.",{G:"Announce that it's bedtime",H:"Put the kettle on again",R:"Get into a deep conversation with the last one",S:"Start tidying up and let them take the hint"}],
+ ["You're starting a small business. What's your strength?",{G:"Taking the leap in the first place",H:"Looking after customers and staff",R:"Creating something nobody has thought of",S:"Closing the deal"}],
+ ["Your friend has cooked something awful and wants your opinion.",{G:"Tell the truth and laugh about it together",H:"Finish the plate and praise the effort",R:"Suggest what might have gone wrong",S:"Say it's \"different\" and ask for the recipe"}],
+ ["You wake up to a power cut that will last all day.",{G:"Take everyone out for the day",H:"Check on the elderly neighbours",R:"Find a book and enjoy the quiet",S:"Get the power bank you charged for this moment"}],
+ ["You want to get fit this year.",{G:"Sign up for a race you're not ready for",H:"Find a friend to train with",R:"Research the right plan before you begin",S:"Set a target and track every session"}],
+ ["Your sibling breaks something of yours and denies it.",{G:"Confront them straight away",H:"Tell them you're not angry, just be honest",R:"Piece the evidence together",S:"Save it for when you need a favour"}],
+ ["What would you most like people to say about you?",{G:"\"They stood up when it counted.\"",H:"\"They were always there for me.\"",R:"\"They taught me something new.\"",S:"\"They did what they set out to do.\""}]];
+const N=15; // questions per game
+const mutter=['Hmm, interesting…','I had a feeling you might.','Well, well, well…','That tells me a lot.','Honest. I respect that.','Aha. Noted.','Sensible? Or cunning? Hmm.','Now we are getting somewhere.','I have seen worse answers.','Oh, I would not have guessed.','Very telling, that one.','Curious. Very curious.','No judgement. Well, a little.','I can picture it perfectly.','That settles a few things…'];
 const deep=['Hmmmm… let me think.','Plenty of heart in here…','And a busy brain, too…','Could go two ways…','Wait. Yes. I have it!'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let s={v:'name',name:'',q:0,a:[],o:[],house:''}, people=[], saveMsg='', listOpen=false, run=0;
@@ -180,6 +212,11 @@ const key=n=>n.trim().replace(/\s+/g,' ').toLowerCase();
 const taken=n=>people.find(p=>p.id===key(n)&&!me.names.includes(p.id));
 const mood=m=>{stage.className='stage '+m;document.body.dataset.v=s.v};
 function say(t){$('say').textContent=t;if(!stage.classList.contains('think')){stage.classList.remove('talk');void stage.offsetWidth;stage.classList.add('talk')}}
+// Questions this browser hasn't had come first, then the ones it had longest ago.
+function draw(){let seen=[];try{seen=JSON.parse(localStorage.getItem('house-quiz-seen'))||[]}catch(e){}
+ const qs=shuffle(Q.map((_,i)=>i)).sort((a,b)=>seen.indexOf(a)-seen.indexOf(b)).slice(0,N);
+ try{localStorage.setItem('house-quiz-seen',JSON.stringify(seen.filter(i=>!qs.includes(i)).concat(qs)))}catch(e){}
+ return shuffle(qs)}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function put(...k){$('panel').replaceChildren(...k)}
 const head=t=>el('h2',{textContent:t,tabIndex:-1});
@@ -194,21 +231,21 @@ function nameView(focus){
  f.onsubmit=async e=>{e.preventDefault();const n=i.value.trim().replace(/\s+/g,' ');if(!n){i.value='';i.focus();return}
   if(state==='loading'){f.lastChild.disabled=true;await load();f.lastChild.disabled=false}
   if(taken(n)){hint();i.focus();return}
-  s={v:'quiz',name:n,q:0,a:[],o:Q.map(()=>shuffle([...'GHRS'])),house:''};say(`Pleased to meet you, ${n}. Fifteen questions, no wrong answers.`);quizView()};
+  s={v:'quiz',name:n,q:0,a:[],qs:draw(),o:Array.from({length:N},()=>shuffle([...'GHRS'])),house:''};say(`Pleased to meet you, ${n}. Fifteen questions, no wrong answers.`);quizView()};
  put(head('Which Hogwarts house are you?'),el('p',{textContent:'Tell the hat your name, then pick what you’d really do, not what sounds best.'}),f,el('p',{id:'hint'}));hint();
  if(focus)i.focus();
 }
 function hint(){const h=$('hint');if(!h)return;const p=people.find(p=>p.id===key(s.name.trim().replace(/\s+/g,' ')));
  h.textContent=!p?'Your name and house will be visible to anyone with the link.':taken(s.name)?`${p.name} is already on the list. Add an initial or use a nickname.`:`${p.name} is already in ${H[p.house].n}. Playing again replaces that result.`}
 function quizView(){
- s.v='quiz';mood('');tint();const [t,a]=Q[s.q],r=++run;
+ s.v='quiz';mood('');tint();const [t,a]=Q[s.qs[s.q]],r=++run;
  const bs=s.o[s.q].map(k=>{const b=el('button',{type:'button',textContent:a[k]});if(s.a[s.q]===k)b.className='on';
   b.onclick=async()=>{bs.forEach(x=>{x.disabled=true;x.className=''});b.className='on';s.a[s.q]=k;back.disabled=true;
    mood('think');say(mutter[s.q]);await wait(1100);if(r!==run)return;
-   if(s.q<Q.length-1){s.q++;quizView();say(`Question ${s.q+1}. Go on…`);focusHead();scrollTo(0,0)}else thinkView()};return b});
- const st=el('div',{className:'steps'},...Q.map((_,i)=>el('i',{className:i<=s.q?'on':''})));st.setAttribute('aria-hidden','true');
+   if(s.q<N-1){s.q++;quizView();say(`Question ${s.q+1}. Go on…`);focusHead();scrollTo(0,0)}else thinkView()};return b});
+ const st=el('div',{className:'steps'},...Array.from({length:N},(_,i)=>el('i',{className:i<=s.q?'on':''})));st.setAttribute('aria-hidden','true');
  const back=el('button',{type:'button',className:'quiet',textContent:'Back',onclick:()=>{if(s.q){s.q--;quizView();focusHead()}else nameView(true)}});
- put(st,el('p',{textContent:`Question ${s.q+1} of ${Q.length}`}),head(t),el('div',{className:'opts'},...bs),el('div',{className:'row'},back));
+ put(st,el('p',{textContent:`Question ${s.q+1} of ${N}`}),head(t),el('div',{className:'opts'},...bs),el('div',{className:'row'},back));
 }
 function pick(){const n={G:0,H:0,R:0,S:0};s.a.forEach(k=>n[k]++);const m=Math.max(...Object.values(n));return [...s.a].reverse().find(k=>n[k]===m)}
 async function thinkView(){
@@ -252,7 +289,7 @@ $('toggle').onclick=()=>showList(!listOpen);
 setInterval(()=>{if(!document.hidden)load()},20000);
 addEventListener('pagehide',()=>{try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch(e){}});
 load();
-try{const o=JSON.parse(sessionStorage.getItem(KEY));if(o&&o.o.length===(o.v==='name'?0:Q.length))s=o}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem(KEY));if(o&&(o.v==='name'||o.qs?.length===N))s=o}catch(e){}
 if(s.v==='quiz'){quizView();say(`Welcome back, ${s.name}. Where were we?`)}else if(s.v==='think')thinkView();else if(s.v==='result')resultView(false);else nameView(false);
 }
 </script></body></html>
